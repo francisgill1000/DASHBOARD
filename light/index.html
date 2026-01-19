@@ -1,0 +1,1328 @@
+<!doctype html>
+<html class="light" lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Executive Wellness &amp; Attendance Dashboard</title>
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Noto+Sans:wght@400;500;600;700&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              primary: "#3b82f6", // Corporate blue
+              obsidian: "#F4F6F8", // Soft off-white background
+              midnight: "#ffffff", // White for cards
+              glass: "rgba(255, 255, 255, 0.7)",
+              "glass-border": "rgba(255, 255, 255, 0.6)",
+              "emerald-glow": "#059669",
+              "gold-glow": "#d97706",
+              "rose-glow": "#e11d48",
+              "cyan-glow": "#0891b2",
+            },
+            fontFamily: {
+              display: ["Space Grotesk", "sans-serif"],
+              body: ["Noto Sans", "sans-serif"],
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #f1f5f9;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 3px;
+      }
+      .glass-panel {
+        background: rgba(255, 255, 255, 0.65);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+      }
+      .glass-card {
+        background: rgba(255, 255, 255, 0.5);
+        border: 1px solid rgba(255, 255, 255, 0.6);
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+      }
+      .glass-card:hover {
+        background: rgba(255, 255, 255, 0.8);
+        border-color: rgba(255, 255, 255, 0.9);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+      }
+      .ai-pulse {
+        box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.4);
+        animation: pulsing 3s infinite cubic-bezier(0.66, 0, 0, 1);
+      }
+      @keyframes pulsing {
+        to {
+          box-shadow: 0 0 0 15px rgba(59, 130, 246, 0);
+        }
+      }
+      .filter-glass {
+        background: rgba(255, 255, 255, 0.8);
+        backdrop-filter: blur(8px);
+        border: 1px solid rgba(203, 213, 225, 0.6);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+      }
+      select option {
+        background-color: #ffffff;
+        color: #1e293b;
+      }
+      .chart-bar {
+        opacity: 0.9;
+        transition: opacity 0.2s;
+      }
+      .chart-bar:hover {
+        opacity: 1;
+        transform: scaleY(1.02);
+        transform-origin: bottom;
+      }
+      .gauge-bg {
+        fill: none;
+        stroke: rgba(0, 0, 0, 0.05);
+        stroke-width: 15;
+        stroke-linecap: round;
+      }
+      .gauge-value {
+        fill: none;
+        stroke-width: 15;
+        stroke-linecap: round;
+        stroke-dasharray: 251.2;
+        stroke-dashoffset: 100;
+        transition: stroke-dashoffset 1s ease-out;
+      }
+      .date-select {
+        background-image: url(https://lh3.googleusercontent.com/aida-public/AB6AXuDo3Zqq5ryxWn-8niAUO8xBqKs4AEmS9PwtGzVzWjnOo4nojzvJ6uKHzgU-owl2EowXL51xKFqdTud9u0Z6ANzG7Ab-Pbcle8VDyJGiZHSIEq0JgHX2oanxNL_xmrL8L5SsjXWPImW259gKsLxVxhEZytGYFuLwYPg7ic24y7tAt9NWKomR-9DSxdvTczis7eMfs-x8TtZJ92Fq7scEVsIsA-O3k7Zc-_XyTUvSZqOV3gitjwzVx36QSOlCfiaAZ9N_Ma81dcD2zI-E);
+        background-position: right 0.5rem center;
+        background-repeat: no-repeat;
+        background-size: 1.5em 1.5em;
+        padding-right: 2.5rem;
+        appearance: none;
+      }
+      @keyframes pop {
+        0% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(0.95);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+      .active-pop:active {
+        animation: pop 0.2s ease-in-out;
+      }
+      @keyframes slide-up-fade {
+        0% {
+          opacity: 0;
+          transform: translateY(20px) scale(0.95);
+        }
+        100% {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+      .animate-toast {
+        animation: slide-up-fade 0.5s cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+      }
+      .minimal-table-row {
+        border-bottom: 1px solid rgba(0, 0, 0, 0.03);
+        transition: background-color 0.2s ease;
+      }
+      .minimal-table-row:hover {
+        background-color: rgba(241, 245, 249, 0.7);
+      }
+      input::placeholder {
+        color: #94a3b8;
+      }
+    </style>
+  </head>
+  <body
+    class="bg-obsidian text-slate-800 font-body overflow-hidden selection:bg-primary/20"
+  >
+    <div class="flex h-screen w-full relative">
+      <div
+        class="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none z-0"
+      >
+        <div
+          class="absolute top-[-20%] right-[-10%] w-[50%] h-[50%] bg-indigo-200/20 rounded-full blur-[180px]"
+        ></div>
+        <div
+          class="absolute bottom-[-10%] left-[-5%] w-[40%] h-[40%] bg-blue-200/20 rounded-full blur-[150px]"
+        ></div>
+      </div>
+      <aside
+        class="w-20 hover:w-64 group flex-shrink-0 z-20 flex flex-col justify-between glass-panel border-r-0 border-r-white/40 m-3 ml-3 rounded-2xl h-[calc(100vh-1.5rem)] transition-all duration-300 overflow-hidden"
+      >
+        <div class="flex flex-col gap-6 p-4">
+          <div class="flex items-center gap-3 px-2 py-2 mb-2">
+            <div
+              class="size-10 rounded-xl bg-gradient-to-br from-slate-800 to-slate-900 flex items-center justify-center shadow-lg border border-white/20 flex-shrink-0"
+            >
+              <span
+                class="material-symbols-outlined text-white"
+                style="font-size: 24px"
+                >grid_view</span
+              >
+            </div>
+            <div
+              class="hidden group-hover:flex flex-col whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-300 delay-75"
+            >
+              <h1
+                class="text-slate-900 text-lg font-display font-bold leading-tight tracking-wide"
+              >
+                EXEC SUITE
+              </h1>
+              <p class="text-slate-500 text-[10px] font-mono tracking-wider">
+                INTEL DASHBOARD
+              </p>
+            </div>
+          </div>
+          <nav class="flex flex-col gap-1.5">
+            <a
+              class="flex items-center gap-3 px-3 py-3 rounded-lg bg-primary/10 border border-primary/20 text-slate-900 group/item transition-all"
+              href="#"
+            >
+              <span
+                class="material-symbols-outlined text-primary group-hover/item:scale-110 transition-transform text-[20px]"
+                >leaderboard</span
+              >
+              <span
+                class="hidden group-hover:block text-sm font-medium whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-300 delay-100"
+                >Overview</span
+              >
+            </a>
+            <a
+              class="flex items-center gap-3 px-3 py-3 rounded-lg hover:bg-slate-100 text-slate-500 hover:text-slate-900 transition-all group/item"
+              href="#"
+            >
+              <span
+                class="material-symbols-outlined group-hover/item:text-emerald-500 transition-colors text-[20px]"
+                >pie_chart</span
+              >
+              <span
+                class="hidden group-hover:block text-sm font-medium whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-300 delay-100"
+                >Performance</span
+              >
+            </a>
+            <a
+              class="flex items-center gap-3 px-3 py-3 rounded-lg hover:bg-slate-100 text-slate-500 hover:text-slate-900 transition-all group/item"
+              href="#"
+            >
+              <span
+                class="material-symbols-outlined group-hover/item:text-emerald-500 transition-colors text-[20px]"
+                >admin_panel_settings</span
+              >
+              <span
+                class="hidden group-hover:block text-sm font-medium whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-300 delay-100"
+                >Access Logs</span
+              >
+            </a>
+            <a
+              class="flex items-center gap-3 px-3 py-3 rounded-lg hover:bg-slate-100 text-slate-500 hover:text-slate-900 transition-all group/item"
+              href="#"
+            >
+              <span
+                class="material-symbols-outlined group-hover/item:text-gold-glow transition-colors text-[20px]"
+                >event_available</span
+              >
+              <span
+                class="hidden group-hover:block text-sm font-medium whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-300 delay-100"
+                >Schedules</span
+              >
+            </a>
+          </nav>
+        </div>
+        <div class="p-4 flex flex-col gap-2">
+          <a
+            class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-100 text-slate-500 hover:text-slate-900 transition-all"
+            href="#"
+          >
+            <span class="material-symbols-outlined text-[20px]">settings</span>
+            <span
+              class="hidden group-hover:block text-sm font-medium whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-300 delay-100"
+              >Config</span
+            >
+          </a>
+          <div
+            class="flex items-center gap-3 px-3 py-3 rounded-xl bg-white border border-slate-200 mt-2 overflow-hidden shadow-sm"
+          >
+            <div
+              class="size-8 rounded-full bg-cover bg-center ring-2 ring-primary/30 flex-shrink-0"
+              data-alt="User profile picture"
+              style="
+                background-image: url(&quot;https://lh3.googleusercontent.com/aida-public/AB6AXuDe43YLp7mYKjqehaPeKRfFwUrh-NX36uRCQXxUpv-HfZ2BRw3z__UbboQptZDiSLPG-9v5qSgGVzYB8Anz5OUVXvxt3KfeG6RZ1d2InBmRb8TBZF5MwWFfQ-n2pNlpdlHGum1WAjvp-TOug1_j6W-H5dM7oxqbwW_Bcx0_sI2EoDJJb3sXAvx4E6AtDkbjN2fM_NmwtJgeEpZCZwP_F_C3ljBHt2huFCcpTHTbsCjQo2DV4ZKxq6aAEujhYa8vNnAu_2w7wIHEgnbq&quot;);
+              "
+            ></div>
+            <div
+              class="hidden group-hover:flex flex-col whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-300 delay-100"
+            >
+              <p class="text-xs font-bold text-slate-900">Chief Ops</p>
+              <p class="text-[9px] text-primary font-mono tracking-wide">
+                EXECUTIVE
+              </p>
+            </div>
+          </div>
+        </div>
+      </aside>
+      <main
+        class="flex-1 flex flex-col h-screen overflow-hidden relative z-10 p-3 pl-0"
+      >
+        <header class="flex flex-col gap-3 mb-2 pt-1 px-2">
+          <div class="flex items-center justify-between">
+            <div class="relative w-full max-w-xl group">
+              <div
+                class="absolute -inset-0.5 bg-gradient-to-r from-blue-200 to-indigo-200 rounded-xl blur opacity-30 group-hover:opacity-60 transition duration-1000 group-hover:duration-200"
+              ></div>
+              <div
+                class="relative flex items-center bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm h-12"
+              >
+                <div class="pl-4 pr-3 text-slate-400">
+                  <span class="material-symbols-outlined text-[20px]"
+                    >search</span
+                  >
+                </div>
+                <input
+                  class="w-full bg-transparent border-none text-slate-800 placeholder-slate-400 focus:ring-0 py-2 font-display text-base tracking-wide"
+                  placeholder="Search Executive Reports..."
+                  type="text"
+                />
+              </div>
+            </div>
+            <div class="flex items-center gap-6">
+              <div class="hidden xl:flex gap-3">
+                <div
+                  class="flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-slate-200 shadow-sm"
+                >
+                  <span class="size-2 rounded-full bg-emerald-500"></span>
+                  <span class="text-xs font-medium text-slate-600"
+                    >System Optimal</span
+                  >
+                </div>
+              </div>
+              <div class="h-8 w-px bg-slate-300 mx-2"></div>
+              <div class="flex items-center gap-4">
+                <button
+                  class="relative p-2 text-slate-500 hover:text-red-600 transition-colors"
+                  title="Watch Tutorial"
+                >
+                  <span class="material-symbols-outlined">smart_display</span>
+                </button>
+                <button
+                  class="relative p-2 text-slate-500 hover:text-amber-500 transition-colors"
+                  title="Theme"
+                >
+                  <span class="material-symbols-outlined">light_mode</span>
+                </button>
+                <button
+                  class="relative p-2 text-slate-500 hover:text-primary transition-colors"
+                  title="Notifications"
+                >
+                  <span class="material-symbols-outlined">notifications</span>
+                  <span
+                    class="absolute top-1 right-1 size-2 bg-rose-500 rounded-full border border-white"
+                  ></span>
+                </button>
+                <div class="text-right hidden sm:block">
+                  <h2 class="text-sm font-bold text-slate-900 font-display">
+                    10:42 AM
+                  </h2>
+                  <p class="text-[10px] text-slate-500 font-mono">
+                    OCT 24, 2023
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </header>
+        <div class="px-2 mb-4 flex justify-between items-center">
+          <h2
+            class="text-xl font-bold text-slate-900 font-display tracking-tight"
+          >
+            Executive Overview
+          </h2>
+          <div
+            class="filter-glass px-1 py-1 rounded-xl flex items-center gap-1.5 max-w-sm"
+          >
+            <div class="pl-2 pr-1 flex items-center text-slate-500">
+              <span class="material-symbols-outlined text-[18px]">domain</span>
+            </div>
+            <div class="h-6 w-px bg-slate-300"></div>
+            <div class="relative group">
+              <select
+                class="appearance-none bg-transparent border-none text-sm text-slate-700 font-medium pl-2 pr-8 py-1.5 focus:ring-0 cursor-pointer w-40 hover:text-primary transition-colors"
+              >
+                <option value="all">Global HQ</option>
+                <option value="engineering">Engineering Wing</option>
+                <option value="sales">Sales Floor</option>
+              </select>
+              <div
+                class="absolute inset-y-0 right-0 flex items-center pr-2 pointer-events-none text-slate-400 group-hover:text-primary transition-colors"
+              >
+                <span class="material-symbols-outlined text-[18px]"
+                  >expand_more</span
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+        <div
+          class="flex-1 overflow-y-auto overflow-x-hidden pr-2 pb-6 custom-scrollbar flex flex-col gap-5"
+        >
+          <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-7 gap-3">
+            <div
+              class="glass-card p-4 rounded-xl relative overflow-hidden group"
+            >
+              <div
+                class="absolute right-0 top-0 p-3 opacity-5 group-hover:opacity-10 transition-opacity"
+              >
+                <span class="material-symbols-outlined text-4xl text-slate-900"
+                  >groups</span
+                >
+              </div>
+              <p class="text-slate-500 text-xs font-medium mb-1">
+                Total Headcount
+              </p>
+              <div class="flex items-end gap-2">
+                <span class="text-2xl font-bold text-slate-900 font-display"
+                  >950</span
+                >
+                <span
+                  class="text-[10px] text-emerald-600 bg-emerald-100 px-1.5 py-0.5 rounded flex items-center mb-1"
+                >
+                  <span class="material-symbols-outlined text-[10px] mr-0.5"
+                    >arrow_upward</span
+                  >1%
+                </span>
+              </div>
+            </div>
+            <div
+              class="glass-card p-4 rounded-xl relative overflow-hidden group border-l-2 border-l-emerald-500/50"
+            >
+              <div
+                class="absolute right-0 top-0 p-3 opacity-5 group-hover:opacity-10 transition-opacity"
+              >
+                <span
+                  class="material-symbols-outlined text-4xl text-emerald-600"
+                  >check_circle</span
+                >
+              </div>
+              <p class="text-emerald-700 text-xs font-medium mb-1">
+                Present Today
+              </p>
+              <div class="flex items-end gap-2">
+                <span class="text-2xl font-bold text-slate-900 font-display"
+                  >842</span
+                >
+                <span
+                  class="text-[10px] text-emerald-600 bg-emerald-100 px-1.5 py-0.5 rounded flex items-center mb-1"
+                >
+                  <span class="material-symbols-outlined text-[10px] mr-0.5"
+                    >arrow_upward</span
+                  >2%
+                </span>
+              </div>
+            </div>
+            <div
+              class="glass-card p-4 rounded-xl relative overflow-hidden group"
+            >
+              <div
+                class="absolute right-0 top-0 p-3 opacity-5 group-hover:opacity-10 transition-opacity"
+              >
+                <span class="material-symbols-outlined text-4xl text-rose-500"
+                  >cancel</span
+                >
+              </div>
+              <p class="text-rose-600 text-xs font-medium mb-1">
+                Unplanned Absence
+              </p>
+              <div class="flex items-end gap-2">
+                <span class="text-2xl font-bold text-slate-900 font-display"
+                  >45</span
+                >
+                <span
+                  class="text-[10px] text-emerald-600 bg-emerald-100 px-1.5 py-0.5 rounded flex items-center mb-1"
+                >
+                  <span class="material-symbols-outlined text-[10px] mr-0.5"
+                    >arrow_downward</span
+                  >5%
+                </span>
+              </div>
+            </div>
+            <div
+              class="glass-card p-4 rounded-xl relative overflow-hidden group"
+            >
+              <div
+                class="absolute right-0 top-0 p-3 opacity-5 group-hover:opacity-10 transition-opacity"
+              >
+                <span class="material-symbols-outlined text-4xl text-purple-500"
+                  >event</span
+                >
+              </div>
+              <p class="text-purple-600 text-xs font-medium mb-1">
+                Scheduled Leave
+              </p>
+              <div class="flex items-end gap-2">
+                <span class="text-2xl font-bold text-slate-900 font-display"
+                  >12</span
+                >
+                <span
+                  class="text-[10px] text-slate-600 bg-slate-200 px-1.5 py-0.5 rounded flex items-center mb-1"
+                >
+                  Stable
+                </span>
+              </div>
+            </div>
+            <div
+              class="glass-card p-4 rounded-xl relative overflow-hidden group"
+            >
+              <div
+                class="absolute right-0 top-0 p-3 opacity-5 group-hover:opacity-10 transition-opacity"
+              >
+                <span class="material-symbols-outlined text-4xl text-indigo-400"
+                  >flight</span
+                >
+              </div>
+              <p class="text-indigo-600 text-xs font-medium mb-1">Vacation</p>
+              <div class="flex items-end gap-2">
+                <span class="text-2xl font-bold text-slate-900 font-display"
+                  >38</span
+                >
+                <span
+                  class="text-[10px] text-emerald-600 bg-emerald-100 px-1.5 py-0.5 rounded flex items-center mb-1"
+                >
+                  <span class="material-symbols-outlined text-[10px] mr-0.5"
+                    >arrow_upward</span
+                  >1%
+                </span>
+              </div>
+            </div>
+            <div
+              class="glass-card p-4 rounded-xl relative overflow-hidden group border-l-2 border-l-amber-500/50"
+            >
+              <div
+                class="absolute right-0 top-0 p-3 opacity-5 group-hover:opacity-10 transition-opacity"
+              >
+                <span class="material-symbols-outlined text-4xl text-amber-500"
+                  >schedule</span
+                >
+              </div>
+              <p class="text-amber-600 text-xs font-medium mb-1">
+                Late Arrivals
+              </p>
+              <div class="flex items-end gap-2">
+                <span class="text-2xl font-bold text-slate-900 font-display"
+                  >13</span
+                >
+                <span
+                  class="text-[10px] text-rose-600 bg-rose-100 px-1.5 py-0.5 rounded flex items-center mb-1"
+                >
+                  <span class="material-symbols-outlined text-[10px] mr-0.5"
+                    >arrow_upward</span
+                  >8%
+                </span>
+              </div>
+            </div>
+            <div
+              class="glass-card p-4 rounded-xl relative overflow-hidden group border-l-2 border-l-orange-500/50"
+            >
+              <div
+                class="absolute right-0 top-0 p-3 opacity-5 group-hover:opacity-10 transition-opacity"
+              >
+                <span class="material-symbols-outlined text-4xl text-orange-400"
+                  >cloud_off</span
+                >
+              </div>
+              <p class="text-orange-600 text-xs font-medium mb-1">
+                Offline Nodes
+              </p>
+              <div class="flex items-end gap-2">
+                <span class="text-2xl font-bold text-slate-900 font-display"
+                  >5</span
+                >
+                <span
+                  class="text-[10px] text-orange-600 bg-orange-100 px-1.5 py-0.5 rounded flex items-center mb-1"
+                >
+                  <span class="material-symbols-outlined text-[10px] mr-0.5"
+                    >warning</span
+                  >Alert
+                </span>
+              </div>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 h-[340px]">
+            <div class="grid grid-cols-2 gap-4 h-full">
+              <div
+                class="glass-panel rounded-2xl p-5 relative overflow-hidden flex flex-col h-full"
+              >
+                <div class="flex justify-between items-start mb-2">
+                  <div>
+                    <h3 class="text-sm font-bold text-slate-900 font-display">
+                      Attendance Volume
+                    </h3>
+                    <p class="text-[10px] text-slate-500">
+                      Weekly Distribution
+                    </p>
+                  </div>
+                  <button
+                    class="text-slate-400 hover:text-slate-800 transition-colors"
+                  >
+                    <span class="material-symbols-outlined text-sm"
+                      >more_horiz</span
+                    >
+                  </button>
+                </div>
+                <div
+                  class="flex-1 w-full min-h-0 pt-2 flex items-end justify-between gap-2"
+                >
+                  <div
+                    class="w-full h-full flex items-end justify-between px-2 pb-6 border-b border-slate-200 relative"
+                  >
+                    <div
+                      class="absolute left-0 top-0 h-full w-full flex flex-col justify-between pointer-events-none"
+                    >
+                      <div class="w-full h-px bg-slate-100"></div>
+                      <div class="w-full h-px bg-slate-100"></div>
+                      <div class="w-full h-px bg-slate-100"></div>
+                      <div class="w-full h-px bg-slate-100"></div>
+                    </div>
+                    <div
+                      class="group relative flex flex-col items-center gap-1 w-[12%] h-full justify-end z-10"
+                    >
+                      <div
+                        class="w-full bg-teal-500 rounded-t-sm h-[60%] chart-bar shadow-sm"
+                      ></div>
+                      <span class="text-[9px] text-slate-500 absolute -bottom-5"
+                        >M</span
+                      >
+                    </div>
+                    <div
+                      class="group relative flex flex-col items-center gap-1 w-[12%] h-full justify-end z-10"
+                    >
+                      <div
+                        class="w-full bg-cyan-500 rounded-t-sm h-[85%] chart-bar shadow-sm"
+                      ></div>
+                      <span class="text-[9px] text-slate-500 absolute -bottom-5"
+                        >T</span
+                      >
+                    </div>
+                    <div
+                      class="group relative flex flex-col items-center gap-1 w-[12%] h-full justify-end z-10"
+                    >
+                      <div
+                        class="w-full bg-emerald-500 rounded-t-sm h-[75%] chart-bar shadow-sm"
+                      ></div>
+                      <span
+                        class="text-[9px] text-slate-900 font-bold absolute -bottom-5"
+                        >W</span
+                      >
+                    </div>
+                    <div
+                      class="group relative flex flex-col items-center gap-1 w-[12%] h-full justify-end z-10"
+                    >
+                      <div
+                        class="w-full bg-indigo-500 rounded-t-sm h-[70%] chart-bar shadow-sm"
+                      ></div>
+                      <span class="text-[9px] text-slate-500 absolute -bottom-5"
+                        >T</span
+                      >
+                    </div>
+                    <div
+                      class="group relative flex flex-col items-center gap-1 w-[12%] h-full justify-end z-10"
+                    >
+                      <div
+                        class="w-full bg-purple-500 rounded-t-sm h-[65%] chart-bar shadow-sm"
+                      ></div>
+                      <span class="text-[9px] text-slate-500 absolute -bottom-5"
+                        >F</span
+                      >
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div
+                class="glass-panel rounded-2xl p-5 relative overflow-hidden flex flex-col h-full items-center justify-center"
+              >
+                <div class="absolute top-5 left-5 z-10">
+                  <h3 class="text-sm font-bold text-slate-900 font-display">
+                    Workforce Wellness
+                  </h3>
+                  <p class="text-[10px] text-slate-500">Burnout Risk Monitor</p>
+                </div>
+                <button
+                  class="absolute top-5 right-5 text-slate-400 hover:text-slate-800 transition-colors"
+                >
+                  <span class="material-symbols-outlined text-sm"
+                    >more_horiz</span
+                  >
+                </button>
+                <div class="relative w-40 h-40 mt-4 group">
+                  <svg
+                    class="w-full h-full transform -rotate-90"
+                    viewBox="0 0 100 100"
+                  >
+                    <circle class="gauge-bg" cx="50" cy="50" r="40"></circle>
+                    <circle
+                      class="gauge-value"
+                      cx="50"
+                      cy="50"
+                      r="40"
+                      strokeDashoffset="30"
+                      style="stroke: #10b981"
+                    ></circle>
+                  </svg>
+                  <div
+                    class="absolute inset-0 flex flex-col items-center justify-center"
+                  >
+                    <span
+                      class="text-3xl font-bold text-slate-900 font-display tracking-tight group-hover:scale-110 transition-transform"
+                      >88%</span
+                    >
+                    <span
+                      class="text-[10px] text-emerald-700 font-bold uppercase tracking-wider bg-emerald-100 px-2 py-0.5 rounded-full border border-emerald-200 mt-1"
+                      >Optimal</span
+                    >
+                  </div>
+                </div>
+                <div class="mt-4 w-full px-1">
+                  <div
+                    class="flex items-start gap-2 bg-slate-50 border border-slate-200 p-2 rounded-lg"
+                  >
+                    <div
+                      class="bg-rose-100 p-1 rounded-md text-rose-600 flex-shrink-0"
+                    >
+                      <span class="material-symbols-outlined text-[14px]"
+                        >warning</span
+                      >
+                    </div>
+                    <div>
+                      <p
+                        class="text-[10px] text-slate-700 font-medium leading-tight"
+                      >
+                        Attention Required
+                      </p>
+                      <p class="text-[9px] text-slate-500 mt-0.5">
+                        3 Teams at High Burnout Risk
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div
+              class="glass-panel rounded-2xl p-0 relative overflow-hidden flex flex-col h-[340px]"
+            >
+              <div class="p-4 border-b border-slate-200 bg-white/40">
+                <div class="flex items-center justify-between mb-3">
+                  <h3
+                    class="text-base font-bold text-slate-900 font-display flex items-center gap-2"
+                  >
+                    <span class="material-symbols-outlined text-purple-500"
+                      >insights</span
+                    >
+                    Executive Insights
+                  </h3>
+                  <button
+                    class="material-symbols-outlined text-slate-400 hover:text-slate-800 text-sm"
+                  >
+                    more_vert
+                  </button>
+                </div>
+                <div
+                  class="flex gap-1 bg-slate-100 p-1 rounded-lg overflow-x-auto no-scrollbar"
+                >
+                  <button
+                    class="flex-shrink-0 px-3 py-1.5 text-[10px] font-bold rounded text-slate-500 hover:text-slate-700 hover:bg-white/50 transition-colors whitespace-nowrap"
+                  >
+                    Alerts
+                  </button>
+                  <button
+                    class="flex-shrink-0 px-3 py-1.5 text-[10px] font-bold rounded text-slate-500 hover:text-slate-700 hover:bg-white/50 transition-colors whitespace-nowrap"
+                  >
+                    Visitors
+                  </button>
+                  <button
+                    class="flex-shrink-0 px-3 py-1.5 text-[10px] font-bold rounded text-slate-500 hover:text-slate-700 hover:bg-white/50 transition-colors whitespace-nowrap"
+                  >
+                    Announcements
+                  </button>
+                  <button
+                    class="flex-shrink-0 px-3 py-1.5 text-[10px] font-bold rounded text-slate-500 hover:text-slate-700 hover:bg-white/50 transition-colors whitespace-nowrap"
+                  >
+                    Holidays
+                  </button>
+                  <button
+                    class="flex-shrink-0 px-3 py-1.5 text-[10px] font-bold rounded text-slate-500 hover:text-slate-700 hover:bg-white/50 transition-colors whitespace-nowrap flex items-center gap-1"
+                  >
+                    Spotlight
+                    <span class="size-1.5 bg-yellow-400 rounded-full"></span>
+                  </button>
+                  <button
+                    class="flex-shrink-0 px-3 py-1.5 text-[10px] font-bold rounded bg-white text-slate-800 border border-slate-200 shadow-sm transition-colors whitespace-nowrap"
+                  >
+                    Weather
+                  </button>
+                </div>
+              </div>
+              <div
+                class="flex-1 p-0 relative flex flex-col h-full overflow-hidden"
+              >
+                <div
+                  class="px-5 py-4 bg-gradient-to-br from-blue-50/80 to-indigo-50/50 border-b border-blue-100/50 flex items-center justify-between"
+                >
+                  <div>
+                    <div
+                      class="flex items-center gap-1.5 text-blue-600/80 mb-1"
+                    >
+                      <span class="material-symbols-outlined text-[14px]"
+                        >location_on</span
+                      >
+                      <span
+                        class="text-[10px] font-bold uppercase tracking-wider"
+                        >Global HQ Campus</span
+                      >
+                    </div>
+                    <div class="flex items-end gap-2">
+                      <span
+                        class="text-4xl font-bold text-slate-800 font-display leading-none"
+                        >72°</span
+                      >
+                      <span class="text-xs font-bold text-slate-500 pb-1"
+                        >Sunny</span
+                      >
+                    </div>
+                  </div>
+                  <div class="text-right">
+                    <span
+                      class="material-symbols-outlined text-5xl text-amber-500 drop-shadow-sm"
+                      >sunny</span
+                    >
+                  </div>
+                </div>
+                <div class="flex-1 overflow-y-auto custom-scrollbar p-2">
+                  <div class="flex flex-col gap-1">
+                    <div
+                      class="flex items-center justify-between p-2.5 rounded-lg bg-slate-50 border border-slate-100"
+                    >
+                      <div class="flex items-center gap-3 w-1/3">
+                        <span
+                          class="text-[10px] font-bold text-slate-900 uppercase"
+                          >Today</span
+                        >
+                      </div>
+                      <div class="flex items-center gap-2 justify-center w-1/3">
+                        <span
+                          class="material-symbols-outlined text-amber-500 text-[18px]"
+                          >sunny</span
+                        >
+                        <span class="text-[10px] font-medium text-slate-500"
+                          >Clear</span
+                        >
+                      </div>
+                      <div
+                        class="flex items-center justify-end gap-3 w-1/3 text-[10px]"
+                      >
+                        <span class="font-bold text-slate-900">72°</span>
+                        <span class="text-slate-400">58°</span>
+                      </div>
+                    </div>
+                    <div
+                      class="flex items-center justify-between p-2.5 rounded-lg hover:bg-slate-50 transition-colors border border-transparent hover:border-slate-100 group"
+                    >
+                      <div class="flex items-center gap-3 w-1/3">
+                        <span
+                          class="text-[10px] font-bold text-slate-500 group-hover:text-slate-800 uppercase transition-colors"
+                          >Wed</span
+                        >
+                      </div>
+                      <div class="flex items-center gap-2 justify-center w-1/3">
+                        <span
+                          class="material-symbols-outlined text-amber-400 text-[18px]"
+                          >partly_cloudy_day</span
+                        >
+                        <span class="text-[10px] font-medium text-slate-500"
+                          >Clouds</span
+                        >
+                      </div>
+                      <div
+                        class="flex items-center justify-end gap-3 w-1/3 text-[10px]"
+                      >
+                        <span class="font-bold text-slate-900">68°</span>
+                        <span class="text-slate-400">55°</span>
+                      </div>
+                    </div>
+                    <div
+                      class="flex items-center justify-between p-2.5 rounded-lg hover:bg-slate-50 transition-colors border border-transparent hover:border-slate-100 group"
+                    >
+                      <div class="flex items-center gap-3 w-1/3">
+                        <span
+                          class="text-[10px] font-bold text-slate-500 group-hover:text-slate-800 uppercase transition-colors"
+                          >Thu</span
+                        >
+                      </div>
+                      <div class="flex items-center gap-2 justify-center w-1/3">
+                        <span
+                          class="material-symbols-outlined text-slate-400 text-[18px]"
+                          >cloud</span
+                        >
+                        <span class="text-[10px] font-medium text-slate-500"
+                          >Overcast</span
+                        >
+                      </div>
+                      <div
+                        class="flex items-center justify-end gap-3 w-1/3 text-[10px]"
+                      >
+                        <span class="font-bold text-slate-900">65°</span>
+                        <span class="text-slate-400">52°</span>
+                      </div>
+                    </div>
+                    <div
+                      class="flex items-center justify-between p-2.5 rounded-lg hover:bg-slate-50 transition-colors border border-transparent hover:border-slate-100 group"
+                    >
+                      <div class="flex items-center gap-3 w-1/3">
+                        <span
+                          class="text-[10px] font-bold text-slate-500 group-hover:text-slate-800 uppercase transition-colors"
+                          >Fri</span
+                        >
+                      </div>
+                      <div class="flex items-center gap-2 justify-center w-1/3">
+                        <span
+                          class="material-symbols-outlined text-blue-400 text-[18px]"
+                          >rainy</span
+                        >
+                        <span class="text-[10px] font-medium text-slate-500"
+                          >Showers</span
+                        >
+                      </div>
+                      <div
+                        class="flex items-center justify-end gap-3 w-1/3 text-[10px]"
+                      >
+                        <span class="font-bold text-slate-900">62°</span>
+                        <span class="text-slate-400">50°</span>
+                      </div>
+                    </div>
+                    <div
+                      class="flex items-center justify-between p-2.5 rounded-lg hover:bg-slate-50 transition-colors border border-transparent hover:border-slate-100 group"
+                    >
+                      <div class="flex items-center gap-3 w-1/3">
+                        <span
+                          class="text-[10px] font-bold text-slate-500 group-hover:text-slate-800 uppercase transition-colors"
+                          >Sat</span
+                        >
+                      </div>
+                      <div class="flex items-center gap-2 justify-center w-1/3">
+                        <span
+                          class="material-symbols-outlined text-amber-500 text-[18px]"
+                          >clear_day</span
+                        >
+                        <span class="text-[10px] font-medium text-slate-500"
+                          >Sunny</span
+                        >
+                      </div>
+                      <div
+                        class="flex items-center justify-end gap-3 w-1/3 text-[10px]"
+                      >
+                        <span class="font-bold text-slate-900">70°</span>
+                        <span class="text-slate-400">56°</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div
+            class="glass-panel rounded-2xl flex-1 flex flex-col min-h-[300px]"
+          >
+            <div
+              class="p-5 border-b border-slate-200 flex justify-between items-center bg-white/40"
+            >
+              <div class="flex items-center gap-3">
+                <div
+                  class="size-2 rounded-full bg-emerald-500 animate-pulse"
+                ></div>
+                <h3
+                  class="text-base font-bold text-slate-900 font-display tracking-wide"
+                >
+                  Live Recognition Feed
+                </h3>
+              </div>
+              <div class="flex items-center">
+                <div
+                  class="hidden md:flex items-center gap-1 bg-slate-100 p-1 rounded-lg border border-slate-200 mr-4"
+                >
+                  <button
+                    class="px-3 py-1 text-[10px] font-bold rounded-md bg-white text-slate-800 shadow-sm border border-slate-200 transition-all"
+                  >
+                    All
+                  </button>
+                  <button
+                    class="px-3 py-1 text-[10px] font-bold rounded-md text-slate-500 hover:text-rose-600 hover:bg-white transition-colors"
+                  >
+                    Late
+                  </button>
+                  <button
+                    class="px-3 py-1 text-[10px] font-bold rounded-md text-slate-500 hover:text-cyan-600 hover:bg-white transition-colors"
+                  >
+                    Early
+                  </button>
+                </div>
+                <div
+                  class="flex gap-4 items-center pl-4 border-l border-slate-200"
+                >
+                  <button
+                    class="text-xs font-bold text-primary hover:text-blue-700 transition-colors uppercase tracking-wider"
+                  >
+                    View Full Log
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div
+              class="grid grid-cols-12 px-6 py-3 border-b border-slate-200 text-[10px] font-bold text-slate-500 uppercase tracking-wider bg-slate-50/50 gap-2"
+            >
+              <div class="col-span-3 pl-2">Identity</div>
+              <div class="col-span-1">Dept</div>
+              <div class="col-span-1">Loc</div>
+              <div class="col-span-1">Method</div>
+              <div class="col-span-1">Time</div>
+              <div class="col-span-1 text-center">Act</div>
+              <div class="col-span-2">Punctuality</div>
+              <div class="col-span-2 text-right pr-2">Status</div>
+            </div>
+            <div class="flex-1 overflow-y-auto px-2">
+              <div
+                class="grid grid-cols-12 px-4 py-4 minimal-table-row items-center cursor-pointer group gap-2"
+              >
+                <div class="col-span-3 flex items-center gap-3 pl-2">
+                  <div
+                    class="size-8 rounded-full bg-slate-200 overflow-hidden relative border border-slate-300"
+                  >
+                    <img
+                      class="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-opacity"
+                      src="https://lh3.googleusercontent.com/aida-public/AB6AXuCVtMhp_XykLj5h5NN1k2TqpsP11CIW25W0Vi7tAxLKwAG1Ll1yu44ufhxY26WC7W9hMgwx2Dc4Whh1MdK4sYUsRUEZ6MfMUhaSDZ8sSBWQdblGwGZvQ_YxLJOtiUJU3lLcQE5GCmofuM5_WWjT-psEJ6TlSs7GMv73SyqYIo1ybgAPo_7FBHPcUBpYIHUaF-QW9Bcrg8J2mAbZFBpy7z36K4ZhpiRmB3Pq9H_NAIsflzQqo4Vz5yBsHY6ykIZLp8hqeF3_QTc5GCGZ"
+                    />
+                  </div>
+                  <div class="flex flex-col">
+                    <span
+                      class="text-xs font-bold text-slate-800 group-hover:text-slate-950 transition-colors"
+                      >Sarah Jenkins</span
+                    >
+                    <span class="text-[9px] text-slate-500">ID: 8842-A</span>
+                  </div>
+                </div>
+                <div
+                  class="col-span-1 text-[10px] text-slate-500 truncate"
+                  title="Marketing"
+                >
+                  Marketing
+                </div>
+                <div
+                  class="col-span-1 text-[10px] text-slate-500 truncate"
+                  title="Main Lobby"
+                >
+                  Main Lobby
+                </div>
+                <div class="col-span-1 flex items-center text-slate-400">
+                  <span
+                    class="material-symbols-outlined text-[16px]"
+                    title="Face Scan"
+                    >face</span
+                  >
+                </div>
+                <div class="col-span-1 text-[10px] font-mono text-slate-500">
+                  10:41:22
+                </div>
+                <div class="col-span-1 text-center flex justify-center">
+                  <div
+                    class="inline-flex items-center justify-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-100 text-emerald-600 border border-emerald-200 w-16"
+                  >
+                    <span class="material-symbols-outlined text-[10px]"
+                      >login</span
+                    >
+                    <span>Entry</span>
+                  </div>
+                </div>
+                <div class="col-span-2">
+                  <span
+                    class="inline-flex items-center gap-1.5 text-[10px] font-medium text-emerald-600"
+                  >
+                    <span class="size-1 bg-emerald-500 rounded-full"></span> On
+                    Time
+                  </span>
+                </div>
+                <div class="col-span-2 text-right pr-2">
+                  <span
+                    class="inline-flex items-center gap-1.5 px-2 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[10px] font-medium text-emerald-600"
+                  >
+                    Authorized
+                  </span>
+                </div>
+              </div>
+              <div
+                class="grid grid-cols-12 px-4 py-4 minimal-table-row items-center cursor-pointer group gap-2"
+              >
+                <div class="col-span-3 flex items-center gap-3 pl-2">
+                  <div
+                    class="size-8 rounded-full bg-slate-200 overflow-hidden relative border border-slate-300"
+                  >
+                    <img
+                      class="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-opacity"
+                      src="https://lh3.googleusercontent.com/aida-public/AB6AXuB2O5JDgooB62yd_6-Kf3jYQLoXwhV3DvjsC4I1ri87iTfAeZdkWoJepYeMEx92BYNFPJb4MB4a-XCwt2Ql6e8zXoWpS4Bg8BjuuQmdjCbQiKUIeFVbMVLAq7ZtTCC06s4eQ2lV1gXqs_mJA29AEtxC5T7UUz7cphtlYBtDEPV3SFgbPEtHoHOgRiO6gkPVzDef5Li9HgUp5JGVupezTfcOfx-cvao4eG3LcyK13sz5T62LyYpfFg8RyP9BbDQVz5sPBsG-lMzcXFsN"
+                    />
+                  </div>
+                  <div class="flex flex-col">
+                    <span
+                      class="text-xs font-bold text-slate-800 group-hover:text-slate-950 transition-colors"
+                      >David Chen</span
+                    >
+                    <span class="text-[9px] text-slate-500">ID: 9931-B</span>
+                  </div>
+                </div>
+                <div
+                  class="col-span-1 text-[10px] text-slate-500 truncate"
+                  title="IT Infra"
+                >
+                  IT Infra
+                </div>
+                <div
+                  class="col-span-1 text-[10px] text-slate-500 truncate"
+                  title="Server Room"
+                >
+                  Server Room
+                </div>
+                <div class="col-span-1 flex items-center text-slate-400">
+                  <span
+                    class="material-symbols-outlined text-[16px]"
+                    title="Biometric"
+                    >fingerprint</span
+                  >
+                </div>
+                <div class="col-span-1 text-[10px] font-mono text-slate-500">
+                  10:38:45
+                </div>
+                <div class="col-span-1 text-center flex justify-center">
+                  <div
+                    class="inline-flex items-center justify-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-100 text-emerald-600 border border-emerald-200 w-16"
+                  >
+                    <span class="material-symbols-outlined text-[10px]"
+                      >login</span
+                    >
+                    <span>Entry</span>
+                  </div>
+                </div>
+                <div class="col-span-2">
+                  <span
+                    class="inline-flex items-center gap-1.5 text-[10px] font-medium text-amber-600"
+                  >
+                    <span class="size-1 bg-amber-500 rounded-full"></span> Late
+                    (+15m)
+                  </span>
+                </div>
+                <div class="col-span-2 text-right pr-2">
+                  <span
+                    class="inline-flex items-center gap-1.5 px-2 py-1 rounded-full bg-rose-50 border border-rose-200 text-[10px] font-medium text-rose-600"
+                  >
+                    Flagged
+                  </span>
+                </div>
+              </div>
+              <div
+                class="grid grid-cols-12 px-4 py-4 minimal-table-row items-center cursor-pointer group gap-2"
+              >
+                <div class="col-span-3 flex items-center gap-3 pl-2">
+                  <div
+                    class="size-8 rounded-full bg-slate-200 overflow-hidden relative border border-slate-300"
+                  >
+                    <img
+                      class="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-opacity"
+                      src="https://lh3.googleusercontent.com/aida-public/AB6AXuB9JEVJfEbjna3nGBIOfQrNlQ0HErlAzZphj4H8HHpYc_qKKAg69zwhAUZGzsk2oCNu57H6WrOGQHegEucKTU360aoeMaDwVqAPEikpzO3wgCRWg9CH6zK6efTeoIKlrHtlko3k7TPjPxO0ifsMul2MV9AozVVGdj6GCo8Li2L92YhUJyoG5JsVf8Z08yc3KdPmoyWNfjcH2v1laJ18y3sO485gK61sdhraOV4-iZTVC26kiVlRYmGz1XMMbEgIJgAtms7XK6nUf6Ta"
+                    />
+                  </div>
+                  <div class="flex flex-col">
+                    <span
+                      class="text-xs font-bold text-slate-800 group-hover:text-slate-950 transition-colors"
+                      >Elena Rodriguez</span
+                    >
+                    <span class="text-[9px] text-slate-500">ID: 4421-C</span>
+                  </div>
+                </div>
+                <div
+                  class="col-span-1 text-[10px] text-slate-500 truncate"
+                  title="HR Dept"
+                >
+                  HR Dept
+                </div>
+                <div
+                  class="col-span-1 text-[10px] text-slate-500 truncate"
+                  title="West Wing"
+                >
+                  West Wing
+                </div>
+                <div class="col-span-1 flex items-center text-slate-400">
+                  <span
+                    class="material-symbols-outlined text-[16px]"
+                    title="Smart Card"
+                    >badge</span
+                  >
+                </div>
+                <div class="col-span-1 text-[10px] font-mono text-slate-500">
+                  10:35:12
+                </div>
+                <div class="col-span-1 text-center flex justify-center">
+                  <div
+                    class="inline-flex items-center justify-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-100 text-emerald-600 border border-emerald-200 w-16"
+                  >
+                    <span class="material-symbols-outlined text-[10px]"
+                      >login</span
+                    >
+                    <span>Entry</span>
+                  </div>
+                </div>
+                <div class="col-span-2">
+                  <span
+                    class="inline-flex items-center gap-1.5 text-[10px] font-medium text-cyan-600"
+                  >
+                    <span class="size-1 bg-cyan-500 rounded-full"></span> Early
+                    (-10m)
+                  </span>
+                </div>
+                <div class="col-span-2 text-right pr-2">
+                  <span
+                    class="inline-flex items-center gap-1.5 px-2 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[10px] font-medium text-emerald-600"
+                  >
+                    Authorized
+                  </span>
+                </div>
+              </div>
+              <div
+                class="grid grid-cols-12 px-4 py-4 minimal-table-row items-center cursor-pointer group border-none gap-2"
+              >
+                <div class="col-span-3 flex items-center gap-3 pl-2">
+                  <div
+                    class="size-8 rounded-full bg-slate-100 flex items-center justify-center border border-slate-200 text-xs font-bold text-slate-500"
+                  >
+                    MJ
+                  </div>
+                  <div class="flex flex-col">
+                    <span
+                      class="text-xs font-bold text-slate-800 group-hover:text-slate-950 transition-colors"
+                      >Michael Jones</span
+                    >
+                    <span class="text-[9px] text-slate-500">ID: 1102-X</span>
+                  </div>
+                </div>
+                <div
+                  class="col-span-1 text-[10px] text-slate-500 truncate"
+                  title="Operations"
+                >
+                  Ops
+                </div>
+                <div
+                  class="col-span-1 text-[10px] text-slate-500 truncate"
+                  title="Loading Bay"
+                >
+                  Load Bay
+                </div>
+                <div class="col-span-1 flex items-center text-slate-400">
+                  <span
+                    class="material-symbols-outlined text-[16px]"
+                    title="NFC Tag"
+                    >nfc</span
+                  >
+                </div>
+                <div class="col-span-1 text-[10px] font-mono text-slate-500">
+                  10:32:05
+                </div>
+                <div class="col-span-1 text-center flex justify-center">
+                  <div
+                    class="inline-flex items-center justify-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-bold bg-slate-100 text-slate-500 border border-slate-200 w-16"
+                  >
+                    <span class="material-symbols-outlined text-[10px]"
+                      >logout</span
+                    >
+                    <span>Exit</span>
+                  </div>
+                </div>
+                <div class="col-span-2">
+                  <span
+                    class="inline-flex items-center gap-1.5 text-[10px] font-medium text-emerald-600"
+                  >
+                    <span class="size-1 bg-emerald-500 rounded-full"></span> On
+                    Time
+                  </span>
+                </div>
+                <div class="col-span-2 text-right pr-2">
+                  <span
+                    class="inline-flex items-center gap-1.5 px-2 py-1 rounded-full bg-slate-100 border border-slate-200 text-[10px] font-medium text-slate-500"
+                  >
+                    Logged
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+    <div class="fixed bottom-8 right-8 z-50 animate-toast">
+      <div
+        class="glass-panel p-4 rounded-xl border-l-4 border-l-purple-500 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.1)] flex items-start gap-4 max-w-sm backdrop-blur-md bg-white/90"
+      >
+        <div
+          class="mt-0.5 size-8 rounded-full bg-purple-100 flex items-center justify-center flex-shrink-0 border border-purple-200 shadow-[0_0_15px_rgba(168,85,247,0.15)]"
+        >
+          <span class="material-symbols-outlined text-purple-600 text-[18px]"
+            >diamond</span
+          >
+        </div>
+        <div class="flex-1 min-w-0 pr-2">
+          <h4 class="text-sm font-bold text-slate-900 leading-tight mb-1">
+            VIP Proximity Alert
+          </h4>
+          <div class="flex flex-col gap-0.5">
+            <p class="text-[11px] text-slate-500">
+              Subject:
+              <span class="text-purple-700 text-xs font-medium"
+                >A. Sterling</span
+              >
+            </p>
+            <p class="text-[11px] text-slate-500">
+              Location: <span class="text-slate-700">North Gate Cam 4</span>
+            </p>
+          </div>
+        </div>
+        <button
+          class="group/close mt-0.5 p-1 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-800 transition-colors"
+        >
+          <span
+            class="material-symbols-outlined text-[16px] group-hover/close:rotate-90 transition-transform"
+            >close</span
+          >
+        </button>
+      </div>
+    </div>
+  </body>
+</html>
